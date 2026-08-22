@@ -1,0 +1,27 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build Simulator",
+            "type": "shell",
+            "command": "cmake -B build -S . && cmake --build build -j$(nproc)",
+            "options": {
+                "cwd": "${workspaceFolder}/simulator"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$gcc"
+        },
+        {
+            "label": "Clean Simulator",
+            "type": "shell",
+            "command": "cmake --build build --target clean",
+            "options": {
+                "cwd": "${workspaceFolder}/simulator"
+            },
+            "problemMatcher": []
+        }
+    ]
+}

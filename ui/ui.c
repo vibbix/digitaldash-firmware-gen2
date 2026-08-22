@@ -14,12 +14,21 @@ LV_IMG_DECLARE(ui_img_ford_performance_logo_png);
 // Define background address macro
 #define BG_ADDR(n) (BACKGROUND_BASE_ADDRESS + ((n) * BACKGROUND_IMAGE_SIZE))
 
+#if defined(__arm__) || defined(__thumb__)
 // Start addresses of backgrounds (computed for BACKGROUND_IMAGE_SIZE)
 static const uint32_t USER_BACKGROUND_ADDRESSES[BACKGROUND_IMAGE_COUNT] = {
     BG_ADDR(0), BG_ADDR(1), BG_ADDR(2), BG_ADDR(3), BG_ADDR(4),
     BG_ADDR(5), BG_ADDR(6), BG_ADDR(7), BG_ADDR(8), BG_ADDR(9),
     BG_ADDR(10), BG_ADDR(11), BG_ADDR(12), BG_ADDR(13), BG_ADDR(14)
 };
+#else
+static const uint8_t sim_dummy_bg[BACKGROUND_RAW_SIZE] = {0};
+static const uintptr_t USER_BACKGROUND_ADDRESSES[BACKGROUND_IMAGE_COUNT] = {
+    (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg,
+    (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg,
+    (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg
+};
+#endif
 
 uint32_t get_background_addr(uint8_t idx, ADDR_MEMORYMAPPED_MODE mode)
 {
