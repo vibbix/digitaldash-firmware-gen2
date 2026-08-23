@@ -99,6 +99,7 @@ pub fn build(b: *std.Build) void {
     // 1. Desktop Simulator Target (`zig build sim`)
     // =========================================================================
     const sim_mod = b.createModule(.{
+        .root_source_file = b.path("simulator/sim.zig"),
         .target = host_target,
         .optimize = optimize,
         .link_libc = true,
@@ -121,10 +122,13 @@ pub fn build(b: *std.Build) void {
     addCSourceTree(b, sim_mod, "lib", &.{ "test", "tests" });
     addCSourceTree(b, sim_mod, "ui", &.{});
     addCSourceTree(b, sim_mod, "lvgl/src", &.{ "drivers/display", "draw/nema_gfx" });
-    sim_mod.addCSourceFile(.{ .file = b.path("simulator/main.c"), .flags = &c_flags });
+    // sim_mod.addCSourceFile(.{ .file = b.path("simulator/main.c"), .flags = &c_flags });
     sim_mod.addCSourceFile(.{ .file = b.path("Core/Src/cJSON.c"), .flags = &c_flags });
 
-    const sim_exe = b.addExecutable(.{ .name = "digitaldash_sim", .root_module = sim_mod });
+    const sim_exe = b.addExecutable(.{
+        .name = "digitaldash_sim",
+        .root_module = sim_mod,
+    });
     b.installArtifact(sim_exe);
 
     const run_sim = b.addRunArtifact(sim_exe);
