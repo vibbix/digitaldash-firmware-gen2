@@ -1,7 +1,6 @@
 const std = @import("std");
-// const lvgl = @cImport({
-//     @cInclude("lvgl.h");
-// });
+
+const math = @import("std").math;
 
 const c = @cImport({
     @cInclude("pid.h");
@@ -12,6 +11,8 @@ const c = @cImport({
     @cInclude("SDL2/SDL.h");
     // @cInclude("ui.c");
 });
+
+extern var ui_gauge_data: [c.MAX_VIEWS][c.MAX_GAUGES_PER_VIEW]c.GAUGE_DATA; // = [MAX_VIEWS][MAX_GAUGES_PER_VIEW];
 
 var sim_eeprom = [_]u8{0} ** 8192;
 
@@ -59,6 +60,11 @@ fn dummy_splash_override() callconv(.c) bool {
 }
 fn dummy_bootloader_activate() callconv(.c) void {}
 
+//fix for zig's translate C not mapping some variables correctly
+fn get_uuid(mode: u32, pid: u32) u32 {
+    return (mode << 16) | pid;
+}
+
 fn setup_sim_config() void {
     // View 0
     _ = c.set_view_enable(0, c.VIEW_STATE_ENABLED, true);
@@ -68,13 +74,13 @@ fn setup_sim_config() void {
     _ = c.set_view_gauge_theme(0, 1, c.GAUGE_THEME_STOCK_ST, true);
     _ = c.set_view_gauge_theme(0, 2, c.GAUGE_THEME_DIGITAL, true);
 
-    _ = c.set_view_gauge_pid(0, 0, c.MODE1_ENGINE_SPEED_UUID, true);
+    _ = c.set_view_gauge_pid(0, 0, get_uuid(c.MODE1, c.MODE1_ENGINE_SPEED_PID), true);
     _ = c.set_view_gauge_units(0, 0, c.PID_UNITS_RPM, true);
 
-    _ = c.set_view_gauge_pid(0, 1, c.CALC1_BOOST_VACUUM_UUID, true);
+    _ = c.set_view_gauge_pid(0, 1, get_uuid(c.CALC1, c.CALC1_BOOST_VACUUM_PID), true);
     _ = c.set_view_gauge_units(0, 1, c.PID_UNITS_PSI, true);
 
-    _ = c.set_view_gauge_pid(0, 2, c.MODE1_OIL_TEMP_UUID, true);
+    _ = c.set_view_gauge_pid(0, 2, get_uuid(c.MODE1, c.MODE1_OIL_TEMP_PID), true);
     _ = c.set_view_gauge_units(0, 2, c.PID_UNITS_FAHRENHEIT, true);
 }
 
@@ -105,16 +111,40 @@ pub fn main(init: std.process.Init) !void {
     _ = c.digitaldash_init(&config);
     setup_sim_config();
 
+    _ = ui_gauge_data;
+
     c.build_ui();
 
     try std.Io.File.stdout().writeStreamingAll(init.io, "starting ui\n");
 
+    var t: f32 = 0.0;
+    var sim_ts: u32 = 1;
+
     while (true) {
+        //RPM - linear
+
+        if (ui_gauge_data[0][0].pid != null) {
+            ui_gauge_data[0][0].pid.*.pid_value = 3500.0 + 2500.0 * math.sin(t);
+            ui_gauge_data[0][0].timestamp = sim_ts;
+        }
+        // boost
+        if (ui_gauge_data[0][1].pid != null) {
+            ui_gauge_data[0][1].pid.*.pid_value = 10.0 + 12.0 * math.sin(t);
+            ui_gauge_data[0][1].timestamp = sim_ts;
+        }
+        //oil temp
+        if (ui_gauge_data[0][2].pid != null) {
+            ui_gauge_data[0][2].pid.*.pid_value = 195.0 + 15.0 * math.cos(t * 0.3);
+            ui_gauge_data[0][2].timestamp = sim_ts;
+        }
+
+        t += 0.04;
         c.ui_service();
         var stime: u32 = c.lv_timer_handler();
         if (stime == 0) {
             stime = 5;
         }
+        sim_ts += 1;
         c.SDL_Delay(stime);
         c.ui_tick();
     }
