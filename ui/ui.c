@@ -7,7 +7,20 @@
 
 #include "ui.h"
 #include "lib_digital_dash.h"
+
+#if __has_include("../build_info.h")
 #include "../build_info.h"
+#endif
+
+#ifndef BUILD_VERSION
+#define BUILD_VERSION "v0.0.0"
+#endif
+#ifndef BUILD_COMMIT
+#define BUILD_COMMIT "unknown"
+#endif
+#ifndef BUILD_TIMESTAMP
+#define BUILD_TIMESTAMP "unknown"
+#endif
 
 LV_IMG_DECLARE(ui_img_ford_performance_logo_png);
 

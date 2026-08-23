@@ -1,3 +1,4 @@
+#define _DEFAULT_SOURCE
 #include <stdio.h>
 #include <unistd.h>
 #include <stdbool.h>
@@ -5,6 +6,7 @@
 #include <math.h>
 
 #define SDL_MAIN_HANDLED
+#include <SDL2/SDL.h>
 #include "lvgl.h"
 #include "ui.h"
 #include "pid.h"
@@ -60,7 +62,7 @@ static void setup_sim_config(void)
     set_view_gauge_units(0, 2, PID_UNITS_FAHRENHEIT, true);
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
     printf("Starting Digital Dash LVGL Simulator...\n");
 
@@ -72,7 +74,7 @@ int main(int argc, char **argv)
     lv_init();
 
     /* 3. Create an SDL window (1024 x 200 matches the physical dash display) */
-    lv_display_t *disp = lv_sdl_window_create(1024, 200);
+    lv_sdl_window_create(1024, 200);
     lv_sdl_mouse_create();
     lv_sdl_keyboard_create();
 
@@ -125,7 +127,7 @@ int main(int argc, char **argv)
         ui_service();
         uint32_t sleep_time = lv_timer_handler();
         if (sleep_time == 0) sleep_time = 5;
-        usleep(sleep_time * 1000);
+        SDL_Delay(sleep_time);
         ui_tick();
     }
 

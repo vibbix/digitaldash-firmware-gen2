@@ -5,7 +5,7 @@
             "name": "Digital Dash Simulator",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/simulator/build/digitaldash_sim",
+            "program": "${workspaceFolder}/zig-out/bin/digitaldash_sim",
             "args": [],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}",

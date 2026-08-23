@@ -4,9 +4,9 @@
         {
             "label": "Build Simulator",
             "type": "shell",
-            "command": "cmake -B build -S . && cmake --build build -j$(nproc)",
+            "command": "/home/vibbix/.zvm/bin/zig build",
             "options": {
-                "cwd": "${workspaceFolder}/simulator"
+                "cwd": "${workspaceFolder}"
             },
             "group": {
                 "kind": "build",
@@ -17,9 +17,9 @@
         {
             "label": "Clean Simulator",
             "type": "shell",
-            "command": "cmake --build build --target clean",
+            "command": "rm -rf zig-out .zig-cache",
             "options": {
-                "cwd": "${workspaceFolder}/simulator"
+                "cwd": "${workspaceFolder}"
             },
             "problemMatcher": []
         }

@@ -1,0 +1,15 @@
+.{
+    .name = .digitaldash_firmware_gen2,
+    .fingerprint = 0xb53b10bcdee5fb93,
+    .version = "0.0.0",
+    .dependencies = .{
+        .gatz = .{
+            .url = "git+https://github.com/haydenridd/gcc-arm-to-zig#113b9fba5aeb0a699c68589d28822f2c9ed06aa8",
+            .hash = "gatz-0.0.0-aAr5xLWpAACL8mBW5nxLU5KMFE4xvdGGoztbyGKw9tfr",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+    },
+}
