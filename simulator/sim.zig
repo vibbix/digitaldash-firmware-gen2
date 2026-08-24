@@ -9,7 +9,6 @@ const c = @cImport({
     @cInclude("lvgl.h");
     @cInclude("lib_digital_dash.h");
     @cInclude("SDL2/SDL.h");
-    // @cInclude("ui.c");
 });
 
 extern var ui_gauge_data: [c.MAX_VIEWS][c.MAX_GAUGES_PER_VIEW]c.GAUGE_DATA; // = [MAX_VIEWS][MAX_GAUGES_PER_VIEW];
@@ -115,14 +114,12 @@ pub fn main(init: std.process.Init) !void {
 
     c.build_ui();
 
-    try std.Io.File.stdout().writeStreamingAll(init.io, "starting ui\n");
-
     var t: f32 = 0.0;
     var sim_ts: u32 = 1;
 
     while (true) {
+        //if `.timestamp` isn't set, it doesn't update the data (stale check)
         //RPM - linear
-
         if (ui_gauge_data[0][0].pid != null) {
             ui_gauge_data[0][0].pid.*.pid_value = 3500.0 + 2500.0 * math.sin(t);
             ui_gauge_data[0][0].timestamp = sim_ts;
