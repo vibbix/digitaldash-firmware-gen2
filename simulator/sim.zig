@@ -11,6 +11,8 @@ const c = @cImport({
     @cInclude("SDL2/SDL.h");
 });
 
+const lkd_viewer = @import("lkd_viewer.zig");
+
 extern var ui_gauge_data: [c.MAX_VIEWS][c.MAX_GAUGES_PER_VIEW]c.GAUGE_DATA; // = [MAX_VIEWS][MAX_GAUGES_PER_VIEW];
 
 var sim_eeprom = [_]u8{0} ** 8192;
@@ -83,7 +85,31 @@ fn setup_sim_config() void {
     _ = c.set_view_gauge_units(0, 2, c.PID_UNITS_FAHRENHEIT, true);
 }
 
+const FILE_NAME = "/home/vibbix/git/youxufkhan/carozerra/assets/clips/alt_airship.lkd";
 pub fn main(init: std.process.Init) !void {
+    //setup stuff for `io`
+    // var io_init = try std.process.Init.init(.{});
+    // defer io_init.deinit();
+    // const io = io_init.io;
+    //
+    const arena: std.mem.Allocator = init.arena.allocator();
+    //
+    const cwd = std.Io.Dir.cwd();
+    const file = try cwd.openFile(init.io, FILE_NAME, .{ .mode = .read_only });
+    defer file.close(init.io);
+
+    const buffer = try arena.alloc(u8, 4096);
+    var reader = file.reader(init.io, buffer);
+    defer arena.free(buffer);
+
+    const ireader = &reader.interface;
+
+    const res = try lkd_viewer.read_lkd_file(ireader, init.io);
+
+    if (res != 0) {
+        return;
+    }
+
     try std.Io.File.stdout().writeStreamingAll(init.io, "Hello, World!\n");
 
     // Initialize EEPROM Handlers

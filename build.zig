@@ -125,10 +125,19 @@ pub fn build(b: *std.Build) void {
     // sim_mod.addCSourceFile(.{ .file = b.path("simulator/main.c"), .flags = &c_flags });
     sim_mod.addCSourceFile(.{ .file = b.path("Core/Src/cJSON.c"), .flags = &c_flags });
 
+    const zigimg_dependency = b.dependency("zigimg", .{
+        .target = host_target,
+        .optimize = optimize,
+    });
+
+    sim_mod.addImport("zigimg", zigimg_dependency.module("zigimg"));
+
     const sim_exe = b.addExecutable(.{
         .name = "digitaldash_sim",
         .root_module = sim_mod,
+        .use_llvm = true,
     });
+
     b.installArtifact(sim_exe);
 
     const run_sim = b.addRunArtifact(sim_exe);

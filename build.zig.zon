@@ -7,6 +7,10 @@
             .url = "git+https://github.com/haydenridd/gcc-arm-to-zig#113b9fba5aeb0a699c68589d28822f2c9ed06aa8",
             .hash = "gatz-0.0.0-aAr5xLWpAACL8mBW5nxLU5KMFE4xvdGGoztbyGKw9tfr",
         },
+        .zigimg = .{
+            .url = "git+https://github.com/zigimg/zigimg.git#a7440df3fc41cde7df078b1c5829646c13056d49",
+            .hash = "zigimg-0.1.0-8_eo2sPVFwAm8y-DVfaCHNKQIpv9oHl_mbcKbGQZRLrK",
+        },
     },
     .paths = .{
         "build.zig",
