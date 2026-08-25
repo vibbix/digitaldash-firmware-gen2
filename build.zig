@@ -140,6 +140,10 @@ pub fn build(b: *std.Build) void {
 
     b.installArtifact(sim_exe);
 
+    const install_sim = b.addInstallArtifact(sim_exe, .{});
+    b.step("sim-build", "Build the desktop simulator without running it")
+        .dependOn(&install_sim.step);
+
     const run_sim = b.addRunArtifact(sim_exe);
     b.step("sim", "Build and run the desktop simulator").dependOn(&run_sim.step);
 

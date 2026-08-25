@@ -27,28 +27,41 @@ LV_IMG_DECLARE(ui_img_ford_performance_logo_png);
 // Define background address macro
 #define BG_ADDR(n) (BACKGROUND_BASE_ADDRESS + ((n) * BACKGROUND_IMAGE_SIZE))
 
+// Pixel storage for each background slot. On hardware this is the memory-mapped
+// OSPI window; in the simulator it is a plain writable block with the same slot
+// geometry, so both targets index it identically and saves actually persist.
 #if defined(__arm__) || defined(__thumb__)
-// Start addresses of backgrounds (computed for BACKGROUND_IMAGE_SIZE)
-static const uint32_t USER_BACKGROUND_ADDRESSES[BACKGROUND_IMAGE_COUNT] = {
-    BG_ADDR(0), BG_ADDR(1), BG_ADDR(2), BG_ADDR(3), BG_ADDR(4),
-    BG_ADDR(5), BG_ADDR(6), BG_ADDR(7), BG_ADDR(8), BG_ADDR(9),
-    BG_ADDR(10), BG_ADDR(11), BG_ADDR(12), BG_ADDR(13), BG_ADDR(14)
+static uint8_t * const USER_BACKGROUND_DATA[BACKGROUND_IMAGE_COUNT] = {
+    (uint8_t *)BG_ADDR(0),  (uint8_t *)BG_ADDR(1),  (uint8_t *)BG_ADDR(2),
+    (uint8_t *)BG_ADDR(3),  (uint8_t *)BG_ADDR(4),  (uint8_t *)BG_ADDR(5),
+    (uint8_t *)BG_ADDR(6),  (uint8_t *)BG_ADDR(7),  (uint8_t *)BG_ADDR(8),
+    (uint8_t *)BG_ADDR(9),  (uint8_t *)BG_ADDR(10), (uint8_t *)BG_ADDR(11),
+    (uint8_t *)BG_ADDR(12), (uint8_t *)BG_ADDR(13), (uint8_t *)BG_ADDR(14)
 };
 #else
-static const uint8_t sim_dummy_bg[BACKGROUND_RAW_SIZE] = {0};
-static const uintptr_t USER_BACKGROUND_ADDRESSES[BACKGROUND_IMAGE_COUNT] = {
-    (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg,
-    (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg,
-    (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg, (uintptr_t)sim_dummy_bg
+static LV_ATTRIBUTE_MEM_ALIGN uint8_t sim_ospi[BACKGROUND_IMAGE_COUNT][BACKGROUND_IMAGE_SIZE];
+static uint8_t * const USER_BACKGROUND_DATA[BACKGROUND_IMAGE_COUNT] = {
+    sim_ospi[0],  sim_ospi[1],  sim_ospi[2],  sim_ospi[3],  sim_ospi[4],
+    sim_ospi[5],  sim_ospi[6],  sim_ospi[7],  sim_ospi[8],  sim_ospi[9],
+    sim_ospi[10], sim_ospi[11], sim_ospi[12], sim_ospi[13], sim_ospi[14]
 };
 #endif
 
+uint8_t *get_background_data(uint8_t idx)
+{
+	return USER_BACKGROUND_DATA[idx];
+}
+
+// Flash address of a slot. This is a programming offset, not a CPU pointer, so it
+// is derived from arithmetic rather than from USER_BACKGROUND_DATA.
 uint32_t get_background_addr(uint8_t idx, ADDR_MEMORYMAPPED_MODE mode)
 {
+	const uint32_t addr = BG_ADDR(idx);
+
 	if( mode )
-		return USER_BACKGROUND_ADDRESSES[idx];
+		return addr;
 	else
-		return USER_BACKGROUND_ADDRESSES[idx] - OSPI_BASE_ADDRESS;
+		return addr - OSPI_BASE_ADDRESS;
 }
 
 #define BACKGROUND_COLOR_FORMAT LV_COLOR_FORMAT_NATIVE_WITH_ALPHA
@@ -60,7 +73,7 @@ const lv_image_dsc_t ui_background_user##n = { \
     .data_size = UI_HOR_RES * UI_VER_RES * UI_BYTES_PER_PIXEL, \
     .header.cf = BACKGROUND_COLOR_FORMAT, \
     .header.magic = LV_IMAGE_HEADER_MAGIC, \
-    .data = (const uint8_t *)USER_BACKGROUND_ADDRESSES[VIEW_BACKGROUND_USER##n] \
+    .data = USER_BACKGROUND_DATA[VIEW_BACKGROUND_USER##n] \
 }
 
 DEFINE_BACKGROUND_USER(1);
@@ -152,8 +165,7 @@ static uint32_t crc32_update(uint32_t crc, const uint8_t *buf, size_t len) {
 uint32_t calc_crc32(uint8_t idx, uint32_t reserved) {
     if (idx >= BACKGROUND_IMAGE_COUNT) return 0;
 
-    // Cast address to data pointer
-    const uint8_t *data = (const uint8_t *)USER_BACKGROUND_ADDRESSES[idx];
+    const uint8_t *data = USER_BACKGROUND_DATA[idx];
     uint32_t size = BACKGROUND_RAW_SIZE;
 
     // Ensure the lookup table is initialized

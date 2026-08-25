@@ -4,7 +4,7 @@
         {
             "label": "Build Simulator",
             "type": "shell",
-            "command": "/home/vibbix/.zvm/bin/zig build",
+            "command": "/home/vibbix/.zvm/bin/zig build sim-build -Doptimize=Debug",
             "options": {
                 "cwd": "${workspaceFolder}"
             },
@@ -12,7 +12,7 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "problemMatcher": "$gcc"
+            "problemMatcher": "$zig"
         },
         {
             "label": "Clean Simulator",
